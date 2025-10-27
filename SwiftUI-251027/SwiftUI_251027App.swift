@@ -1,9 +1,8 @@
-//
-//  SwiftUI_251027App.swift
-//  SwiftUI-251027
-//
-//  Created by Masaki Doi on 2025/10/27.
-//
+/// 以下は残っていたメモ
+/// HeaderとCustomTabBarひとつでいいのでは？
+/// スペーシングどうする？
+/// Headerのとこクリップされてるの微妙かも。
+/// 出来る限りの切り出し。
 
 import SwiftUI
 
