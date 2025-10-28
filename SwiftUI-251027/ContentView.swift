@@ -1,43 +1,40 @@
 import SwiftUI
 
 struct ContentView: View {
-    private static let padding: CGFloat = 15
+    @State private var firePokemons: [Pokemon] = .init()
+    @State private var waterPokemons: [Pokemon] = .init()
+    @State private var grassPokemons: [Pokemon] = .init()
     
     var body: some View {
-        ProfileView {
-            RoundedRectangle(cornerRadius: 30)
-                .fill(.blue.gradient)
-                .frame(height: 350)
-                .padding(Self.padding)
-        } pages: {
-            Page(symbolImageName: "sailboat") {
-                DummyView(.red, count: 50)
-            }
-            Page(symbolImageName: "cablecar") {
-                DummyView(.yellow, count: 10)
-            }
-            Page(symbolImageName: "motorcycle") {
-                DummyView(.indigo, count: 5)
-            }
-        } onRefresh: {
-            do {
-                try await Task.sleep(for: .seconds(2.0))
-                print("Refresh Data")
-            } catch {
-                print(error)
+        Group {
+            if !firePokemons.isEmpty && !waterPokemons.isEmpty && !grassPokemons.isEmpty {
+                PokedexView(firePokemons: firePokemons, waterPokemons: waterPokemons, grassPokemons: grassPokemons)
+            } else {
+                ProgressView()
             }
         }
+        .task(taskAction)
     }
     
-    func DummyView(_ color: Color, count: Int) -> some View {
-        LazyVStack(spacing: 12) {
-            ForEach(0..<count, id: \.self) { index in
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(color.gradient)
-                    .frame(height: 45)
+    func taskAction() async {
+        await withTaskGroup { group in
+            Pokemon.PokemonType.allCases.forEach { pokemonType in
+                group.addTask {
+                    guard let pokemons = await PokemonFetcher.fetch(for: pokemonType) else {
+                        return (Pokemon.PokemonType, [Pokemon])?.none
+                    }
+                    return (pokemonType, pokemons)
+                }
+            }
+            
+            for await result in group.compactMap(\.self) {
+                switch result.0 {
+                case .fire: self.firePokemons = result.1
+                case .water: self.waterPokemons = result.1
+                case .grass: self.grassPokemons = result.1
+                }
             }
         }
-        .padding(Self.padding)
     }
 }
 
